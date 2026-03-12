@@ -364,9 +364,13 @@ The H618 uses Allwinner's AHUB (Audio Hub) architecture with BSP drivers (`snd_s
 
 ## Related Projects
 
+- **[Cortex](https://github.com/turfptax/cortex)** — Wearable AI memory system: MCP server and CLI for Cortex Link (ESP32) and Cortex Core (Pi Zero)
+- **[Cortex Core](https://github.com/turfptax/cortex-core)** — The Pi-side brain: STT, display UI, audio, BLE, and HTTP API
+- **[Cortex Link](https://github.com/turfptax/cortex-link)** — KeyMaster BLE server for Waveshare ESP32-S3-LCD-1.47 with OTA updates
+- **[Cortex Plugin](https://github.com/turfptax/cortex-plugin)** — Claude Code plugin for the Cortex wearable AI memory system
+- **[Cortex Voice Training](https://github.com/turfptax/cortex-voice-training)** — Fine-tune Whisper on Cortex recordings for improved STT accuracy
 - **[OpenMuscle Hub](https://github.com/Open-Muscle/OpenMuscle-Hub)** — Open-source muscle sensing platform for wearable computing and prosthetics
 - **[PiSugar WhisPlay](https://github.com/PiSugar/Whisplay)** — WhisPlay HAT driver (display, audio, GPIO)
-- **[Cortex Core](https://github.com/turfptax/cortex-core)** — Wearable AI memory system using this hardware stack
 
 ---
 
