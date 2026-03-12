@@ -30,10 +30,105 @@ Complete setup guide for running the **PiSugar WhisPlay HAT** (ST7789 display, W
 ## Prerequisites
 
 - Orange Pi Zero 2W (2GB or 4GB)
-- [Armbian](https://www.armbian.com/orangepi-zero2w/) Ubuntu Noble Server (kernel 6.12.x)
 - PiSugar WhisPlay HAT
 - PiSugar 3 battery (optional but recommended)
+- microSD card (16GB+)
+- A way to flash the SD card (balenaEtcher, Rufus, `dd`, etc.)
 - SSH access to the Orange Pi
+
+---
+
+## Step 0: Flash the Operating System
+
+We use **Armbian** (Ubuntu Noble Server) — a lightweight, well-supported Linux distribution for ARM boards. Do **not** use the official Orange Pi OS images — they have outdated kernels and poor community support.
+
+### Download Armbian
+
+1. Go to the [Armbian Orange Pi Zero 2W page](https://www.armbian.com/orangepi-zero2w/)
+2. Download **Ubuntu Noble** — Server variant (CLI only, no desktop)
+   - Direct link: look for `Armbian_community_*.img.xz` with `noble` in the name
+   - At time of writing, kernel version is **6.12.x** (sunxi64)
+3. **Do not** use Debian Bookworm — Ubuntu Noble has better package support for this setup
+
+### Flash to SD Card
+
+**Windows** (recommended: [balenaEtcher](https://etcher.balena.io/)):
+1. Download and install [balenaEtcher](https://etcher.balena.io/)
+2. Click "Flash from file" and select the `.img.xz` file (no need to extract)
+3. Select your SD card
+4. Click "Flash!" and wait
+
+**Linux/macOS** (using `dd`):
+```bash
+# Find your SD card device (be VERY careful — wrong device = data loss)
+lsblk
+
+# Flash (replace sdX with your actual device)
+xzcat Armbian_community_*.img.xz | sudo dd of=/dev/sdX bs=1M status=progress
+sync
+```
+
+**Alternative flashers:** [Rufus](https://rufus.ie/) (Windows), [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (cross-platform)
+
+### First Boot
+
+1. Insert the SD card into the Orange Pi Zero 2W
+2. Connect a USB-C power supply (5V/2A minimum)
+3. **First boot requires a monitor + keyboard** connected via micro-HDMI and USB
+4. Armbian will prompt you to:
+   - Set the root password
+   - Create a regular user account
+   - Choose your shell (bash recommended)
+5. Once logged in, connect to WiFi:
+
+```bash
+# Scan for networks
+sudo nmcli dev wifi list
+
+# Connect (replace with your SSID and password)
+sudo nmcli dev wifi connect "YourNetworkName" password "YourPassword"
+
+# Verify connection and get IP address
+ip addr show wlan0
+```
+
+### Enable SSH
+
+SSH is enabled by default on Armbian, but verify:
+
+```bash
+sudo systemctl status ssh
+# Should show "active (running)"
+
+# If not running:
+sudo systemctl enable --now ssh
+```
+
+Now you can disconnect the monitor/keyboard and SSH in from another machine:
+
+```bash
+ssh your_username@<ip_address>
+```
+
+### Set Up SSH Keys (Recommended)
+
+From your computer (not the Orange Pi):
+
+```bash
+# Generate a key if you don't have one
+ssh-keygen -t ed25519
+
+# Copy it to the Orange Pi
+ssh-copy-id your_username@<ip_address>
+
+# Windows users without ssh-copy-id:
+# SSH into the Pi manually, then run:
+#   mkdir -p ~/.ssh
+#   echo "YOUR_PUBLIC_KEY_HERE" >> ~/.ssh/authorized_keys
+#   chmod 600 ~/.ssh/authorized_keys
+```
+
+---
 
 ## Quick Start
 
@@ -264,6 +359,14 @@ The mainline and Armbian kernels for sunxi64 don't enable `CONFIG_SND_SOC_WM8960
 
 ### Audio Architecture
 The H618 uses Allwinner's AHUB (Audio Hub) architecture with BSP drivers (`snd_soc_sunxi_ahub`). The WM8960 overlay enables the AHUB I2S channel, DAM (Digital Audio Matrix), and creates a `wm8960soundcard` ALSA device. I2S0 pins (PI0-PI4) are muxed to the header for audio data.
+
+---
+
+## Related Projects
+
+- **[OpenMuscle Hub](https://github.com/Open-Muscle/OpenMuscle-Hub)** — Open-source muscle sensing platform for wearable computing and prosthetics
+- **[PiSugar WhisPlay](https://github.com/PiSugar/Whisplay)** — WhisPlay HAT driver (display, audio, GPIO)
+- **[Cortex Core](https://github.com/turfptax/cortex-core)** — Wearable AI memory system using this hardware stack
 
 ---
 
