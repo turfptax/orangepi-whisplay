@@ -1,0 +1,44 @@
+/*
+ * Device tree overlay: SPI1 with CS0 (PH5) for Orange Pi Zero 2W
+ *
+ * The default Armbian spidev1 overlay only muxes CS1 (PH9/pin 26).
+ * The WhisPlay HAT uses CS0 (PH5/pin 24), so we need this custom overlay.
+ *
+ * Compile: dtc -@ -I dts -O dtb -o sun50i-h616-spidev1-cs0.dtbo sun50i-h616-spidev1-cs0.dts
+ * Install: sudo cp sun50i-h616-spidev1-cs0.dtbo /boot/dtb/allwinner/overlay/
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "allwinner,sun50i-h616";
+
+    fragment@0 {
+        target = <&pio>;
+        __overlay__ {
+            spi1_cs0_pin: spi1-cs0-pin {
+                pins = "PH5";
+                function = "spi1";
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&spi1>;
+        __overlay__ {
+            pinctrl-names = "default";
+            pinctrl-0 = <&spi1_pins &spi1_cs0_pin>;
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            spidev@0 {
+                compatible = "rohm,dh2228fv";
+                status = "okay";
+                reg = <0>;
+                spi-max-frequency = <50000000>;
+            };
+        };
+    };
+};

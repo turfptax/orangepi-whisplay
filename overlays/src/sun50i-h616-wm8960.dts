@@ -1,0 +1,112 @@
+/*
+ * Device tree overlay: WM8960 audio codec via Allwinner AHUB I2S
+ * for Orange Pi Zero 2W (Allwinner H618)
+ *
+ * This overlay:
+ *   1. Adds a WM8960 codec node on I2C1 (Linux i2c-3, address 0x1a)
+ *   2. Muxes I2S0 pins on PI port (PI0-PI4) for audio data
+ *   3. Enables the AHUB DAM, I2S1, and platform drivers
+ *   4. Creates a "wm8960soundcard" ALSA sound card
+ *
+ * Compile: dtc -@ -I dts -O dtb -o sun50i-h616-wm8960.dtbo sun50i-h616-wm8960.dts
+ * Install: sudo cp sun50i-h616-wm8960.dtbo /boot/dtb/allwinner/overlay/
+ *
+ * Requires: snd-soc-wm8960 kernel module (see wm8960-module/)
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "allwinner,sun50i-h616";
+
+    /* 1. Add WM8960 codec on I2C1 (Linux i2c-3, header pins 3/5) */
+    fragment@0 {
+        target = <&i2c1>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            wm8960_codec: wm8960@1a {
+                compatible = "wlf,wm8960";
+                reg = <0x1a>;
+                #sound-dai-cells = <0>;
+                wlf,shared-lrclk;
+            };
+        };
+    };
+
+    /* 2. Set I2S0 pins on PI port for audio */
+    fragment@1 {
+        target = <&pio>;
+        __overlay__ {
+            i2s0_pi_pins: i2s0-pi-pins {
+                pins = "PI0", "PI1", "PI2";
+                function = "i2s0";
+            };
+            i2s0_pi_dout: i2s0-pi-dout {
+                pins = "PI3";
+                function = "i2s0_dout0";
+            };
+            i2s0_pi_din: i2s0-pi-din {
+                pins = "PI4";
+                function = "i2s0_din0";
+            };
+        };
+    };
+
+    /* 3. Enable AHUB DAM platform */
+    fragment@2 {
+        target = <&ahub_dam_plat>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+
+    /* 4. Enable AHUB DAM machine */
+    fragment@3 {
+        target = <&ahub_dam_mach>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+
+    /* 5. Enable AHUB I2S1 with I2S0 pin muxing */
+    fragment@4 {
+        target = <&ahub_i2s1>;
+        __overlay__ {
+            pinctrl-names = "default", "sleep";
+            pinctrl-0 = <&i2s0_pi_pins &i2s0_pi_dout &i2s0_pi_din>;
+            pinctrl-1 = <&i2s0_pi_pins &i2s0_pi_dout &i2s0_pi_din>;
+            pinconfig = <0x01>;
+            daudio_master = <0x04>;
+            status = "okay";
+        };
+    };
+
+    /* 6. Enable AHUB1 platform */
+    fragment@5 {
+        target = <&ahub1_plat>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+
+    /* 7. Configure AHUB1 machine for WM8960 sound card */
+    fragment@6 {
+        target = <&ahub1_mach>;
+        __overlay__ {
+            soundcard-mach,name = "wm8960soundcard";
+            soundcard-mach,format = "i2s";
+            status = "okay";
+        };
+    };
+
+    /* 8. Point codec to WM8960 */
+    fragment@7 {
+        target = <&ahub1_codec>;
+        __overlay__ {
+            sound-dai = <&wm8960_codec>;
+        };
+    };
+};

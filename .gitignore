@@ -1,0 +1,17 @@
+# Build artifacts
+wm8960-module/*.o
+wm8960-module/*.ko
+wm8960-module/*.mod
+wm8960-module/*.mod.c
+wm8960-module/*.mod.o
+wm8960-module/.*.cmd
+wm8960-module/.tmp_versions/
+wm8960-module/Module.symvers
+wm8960-module/modules.order
+wm8960-module/.module-common.o
+wm8960-module/wm8960.c
+wm8960-module/wm8960.h
+
+# Python
+__pycache__/
+*.pyc
